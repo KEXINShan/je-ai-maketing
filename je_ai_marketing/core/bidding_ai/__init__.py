@@ -1,0 +1,1 @@
+# AI bidding assistant module

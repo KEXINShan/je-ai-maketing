@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业对账函管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #333;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #333;
+        }
+        
+        .preview-area {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .preview-content {
+            border: 2px dashed #e1e5e9;
+            border-radius: 6px;
+            padding: 40px;
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        
+        .preview-content.has-content {
+            border-style: solid;
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .status-message {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .customer-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e1e5e9;
+            border-radius: 6px;
+            padding: 10px;
+        }
+        
+        .customer-item {
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .customer-item:hover {
+            background-color: #f8f9ff;
+        }
+        
+        .customer-item.selected {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>企业对账函管理系统</h1>
+            <p>智能生成、预览和发送企业对账函</p>
+        </div>
+        
+        <div id="statusMessage" class="status-message"></div>
+        
+        <div class="main-content">
+            <!-- 客户选择和数据输入 -->
+            <div class="card">
+                <h2>📋 客户信息</h2>
+                <div class="form-group">
+                    <label for="customerSelect">选择客户：</label>
+                    <select id="customerSelect">
+                        <option value="">请选择客户...</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerName">客户名称：</label>
+                    <input type="text" id="customerName" placeholder="输入客户名称">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerEmail">客户邮箱：</label>
+                    <input type="email" id="customerEmail" placeholder="输入客户邮箱">
+                </div>
+                
+                <div class="form-group">
+                    <label for="periodSelect">对账期间：</label>
+                    <select id="periodSelect">
+                        <option value="current_month">本月</option>
+                        <option value="last_month">上月</option>
+                        <option value="current_quarter">本季度</option>
+                        <option value="custom">自定义</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="loadCustomerData()">
+                    <span id="loadDataIcon">📊</span> 加载对账数据
+                </button>
+            </div>
+            
+            <!-- 操作控制 -->
+            <div class="card">
+                <h2>⚙️ 操作控制</h2>
+                
+                <div class="form-group">
+                    <label for="outputFormat">输出格式：</label>
+                    <select id="outputFormat">
+                        <option value="pdf">PDF文件</option>
+                        <option value="word">Word文档</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="emailTemplate">邮件模板：</label>
+                    <select id="emailTemplate">
+                        <option value="default">默认模板</option>
+                        <option value="formal">正式模板</option>
+                        <option value="urgent">紧急模板</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-secondary" onclick="generatePreview()">
+                    <span id="previewIcon">👁️</span> 生成预览
+                </button>
+                
+                <button class="btn btn-success" onclick="downloadStatement()">
+                    <span id="downloadIcon">💾</span> 下载文件
+                </button>
+                
+                <button class="btn btn-danger" onclick="sendEmail()" id="sendEmailBtn" disabled>
+                    <span id="sendIcon">📧</span> 发送邮件
+                </button>
+            </div>
+        </div>
+        
+        <!-- 预览区域 -->
+        <div class="preview-area">
+            <h2>📄 对账函预览</h2>
+            <div id="previewContent" class="preview-content">
+                <div>
+                    <h3>📋 暂无预览内容</h3>
+                    <p>请先选择客户并加载对账数据，然后点击"生成预览"按钮</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let currentCustomerData = null;
+        let currentReconciliationData = null;
+        let previewGenerated = false;
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCustomerList();
+            setupEventListeners();
+        });
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            document.getElementById('customerSelect').addEventListener('change', function() {
+                const selectedCustomer = this.value;
+                if (selectedCustomer) {
+                    document.getElementById('customerName').value = selectedCustomer;
+                }
+            });
+        }
+
+        // 显示状态消息
+        function showMessage(message, type = 'info') {
+            const messageEl = document.getElementById('statusMessage');
+            messageEl.textContent = message;
+            messageEl.className = `status-message status-${type}`;
+            messageEl.style.display = 'block';
+            
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+
+        // 显示加载状态
+        function showLoading(elementId, show = true) {
+            const element = document.getElementById(elementId);
+            if (show) {
+                element.innerHTML = '<span class="loading"></span>加载中...';
+            }
+        }
+
+        // 加载客户列表
+        async function loadCustomerList() {
+            try {
+                const response = await fetch('/api/reconciliation/customers');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const select = document.getElementById('customerSelect');
+                    select.innerHTML = '<option value="">请选择客户...</option>';
+                    
+                    result.customers.forEach(customer => {
+                        const option = document.createElement('option');
+                        option.value = customer.name;
+                        option.textContent = `${customer.name} (${customer.email})`;
+                        select.appendChild(option);
+                    });
+                } else {
+                    showMessage('加载客户列表失败: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showMessage('网络错误: ' + error.message, 'error');
+            }
+        }
+
+        // 加载客户对账数据
+        async function loadCustomerData() {
+            const customerName = document.getElementById('customerName').value;
+            const period = document.getElementById('periodSelect').value;
+            
+            if (!customerName) {
+                showMessage('请输入客户名称', 'error');
+                return;
+            }
+
+            showLoading('loadDataIcon');
+            
+            try {
+                const response = await fetch('/api/reconciliation/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        customer_name: customerName,
+                        period: period
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentCustomerData = result.customer_data;
+                    currentReconciliationData = result.reconciliation_data;
+                    showMessage('对账数据加载成功', 'success');
+                    document.getElementById('loadDataIcon').textContent = '✅';
+                } else {
+                    showMessage('加载对账数据失败: ' + result.error, 'error');
+                    document.getElementById('loadDataIcon').textContent = '❌';
+                }
+            } catch (error) {
+                showMessage('网络错误: ' + error.message, 'error');
+                document.getElementById('loadDataIcon').textContent = '❌';
+            }
+        }
+
+        // 生成预览
+        async function generatePreview() {
+            if (!currentCustomerData || !currentReconciliationData) {
+                showMessage('请先加载客户对账数据', 'error');
+                return;
+            }
+
+            const customerName = document.getElementById('customerName').value;
+            showLoading('previewIcon');
+            
+            try {
+                const response = await fetch(`/api/reconciliation/preview/${customerName}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayPreview(result.preview_data);
+                    previewGenerated = true;
+                    document.getElementById('sendEmailBtn').disabled = false;
+                    showMessage('预览生成成功', 'success');
+                    document.getElementById('previewIcon').textContent = '✅';
+                } else {
+                    showMessage('生成预览失败: ' + result.error, 'error');
+                    document.getElementById('previewIcon').textContent = '❌';
+                }
+            } catch (error) {
+                showMessage('网络错误: ' + error.message, 'error');
+                document.getElementById('previewIcon').textContent = '❌';
+            }
+        }
+
+        // 显示预览内容
+        function displayPreview(previewData) {
+            const previewContent = document.getElementById('previewContent');
+            previewContent.className = 'preview-content has-content';
+            
+            previewContent.innerHTML = `
+                <div style="text-align: left; max-width: 800px; margin: 0 auto;">
+                    <h3 style="text-align: center; color: #667eea; margin-bottom: 20px;">企业对账函</h3>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <strong>客户信息：</strong><br>
+                        公司名称：${previewData.customer_name}<br>
+                        联系邮箱：${previewData.customer_email}<br>
+                        对账期间：${previewData.period}
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <strong>对账汇总：</strong><br>
+                        总订单数：${previewData.total_orders}<br>
+                        总金额：¥${previewData.total_amount}<br>
+                        已付金额：¥${previewData.paid_amount}<br>
+                        未付金额：¥${previewData.unpaid_amount}
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <strong>详细明细：</strong><br>
+                        <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 10px;">
+                            ${previewData.details.map(item => `
+                                <div style="margin-bottom: 10px; padding: 8px; background: #f9f9f9; border-radius: 4px;">
+                                    订单号：${item.order_id} | 金额：¥${item.amount} | 状态：${item.status}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px;">
+                        <p style="color: #666;">此对账函由系统自动生成，如有疑问请联系我们</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 下载对账函文件
+        async function downloadStatement() {
+            if (!previewGenerated) {
+                showMessage('请先生成预览', 'error');
+                return;
+            }
+
+            const customerName = document.getElementById('customerName').value;
+            const format = document.getElementById('outputFormat').value;
+            
+            showLoading('downloadIcon');
+            
+            try {
+                const response = await fetch(`/api/reconciliation/download/${customerName}?format=${format}`);
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `企业对账函_${customerName}_${new Date().toISOString().split('T')[0]}.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    showMessage('文件下载成功', 'success');
+                    document.getElementById('downloadIcon').textContent = '✅';
+                } else {
+                    showMessage('文件下载失败', 'error');
+                    document.getElementById('downloadIcon').textContent = '❌';
+                }
+            } catch (error) {
+                showMessage('网络错误: ' + error.message, 'error');
+                document.getElementById('downloadIcon').textContent = '❌';
+            }
+        }
+
+        // 发送邮件
+        async function sendEmail() {
+            if (!previewGenerated) {
+                showMessage('请先生成预览', 'error');
+                return;
+            }
+
+            const customerEmail = document.getElementById('customerEmail').value;
+            const emailTemplate = document.getElementById('emailTemplate').value;
+            
+            if (!customerEmail) {
+                showMessage('请输入客户邮箱', 'error');
+                return;
+            }
+
+            showLoading('sendIcon');
+            
+            try {
+                const response = await fetch('/api/reconciliation/send-email', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        customer_data: currentCustomerData,
+                        reconciliation_data: currentReconciliationData,
+                        email_config: {
+                            to_email: customerEmail,
+                            template: emailTemplate
+                        }
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('邮件发送成功', 'success');
+                    document.getElementById('sendIcon').textContent = '✅';
+                } else {
+                    showMessage('邮件发送失败: ' + result.error, 'error');
+                    document.getElementById('sendIcon').textContent = '❌';
+                }
+            } catch (error) {
+                showMessage('网络错误: ' + error.message, 'error');
+                document.getElementById('sendIcon').textContent = '❌';
+            }
+        }
+    </script>
+</body>
+</html>

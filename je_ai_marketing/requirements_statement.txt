@@ -1,0 +1,68 @@
+# 企业对账函系统依赖包
+
+# Web框架
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+jinja2==3.1.2
+python-multipart==0.0.6
+
+# 文档处理
+python-docx==0.8.11
+docx2pdf==0.1.8
+pywin32==306  # Windows环境下的COM支持
+reportlab==4.0.7
+
+# 邮件发送
+smtplib  # 标准库，无需安装
+email-validator==2.1.0
+
+# HTTP客户端
+httpx==0.25.2
+requests==2.31.0
+
+# 数据处理
+pandas==2.1.4
+openpyxl==3.1.2
+
+# 日期时间处理
+python-dateutil==2.8.2
+
+# 配置管理
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# 日志
+loguru==0.7.2
+
+# 文件处理
+pathlib  # 标准库，无需安装
+os  # 标准库，无需安装
+shutil  # 标准库，无需安装
+
+# JSON处理
+json  # 标准库，无需安装
+
+# 类型提示
+typing-extensions==4.8.0
+
+# 异步支持
+asyncio  # 标准库，无需安装
+aiofiles==23.2.1
+
+# 错误处理和重试
+tenacity==8.2.3
+
+# 安全
+cryptography==41.0.8
+
+# 开发工具（可选）
+pytest==7.4.3
+pytest-asyncio==0.21.1
+black==23.11.0
+flake8==6.1.0
+
+# 性能监控（可选）
+psutil==5.9.6
+
+# 环境变量管理
+python-dotenv==1.0.0
